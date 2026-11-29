@@ -1,16 +1,4 @@
-'''Real-World Logical Python OOP Problems
-(Inheritance + Abstract Class + Polymorphism)
-
-These are better for interviews because they focus on:
-
-logical thinking
-reusable design
-business rules
-object-oriented reasoning
-
-instead of large system design.
-
-1. Employee Bonus Calculator
+'''51. Employee Bonus Calculator
 Problem Statement
 
 A company gives bonuses differently based on employee type.
@@ -38,231 +26,68 @@ Concepts
 Abstract class
 Method overriding
 Business logic
-
-
-
-
-	​
-
-
-11. Shape Drawing Application
-Problem Statement
-
-A drawing app supports multiple shapes.
-
-Create abstract class Shape.
-
-Child:
-
-Circle
-Rectangle
-Triangle
-
-Each implements:
-
-draw()
-area()
-12. Authentication System
-Problem Statement
-
-Users can login using multiple methods.
-
-Create:
-
-abstract class Authentication
-
-Child:
-
-OTPAuth
-GoogleAuth
-FingerprintAuth
-13. File Export System
-Problem Statement
-
-Application exports files in multiple formats.
-
-Create:
-
-abstract class Exporter
-
-Child:
-
-PDFExporter
-ExcelExporter
-CSVExporter
-14. Employee Attendance Tracker
-Problem Statement
-
-Attendance calculation differs.
-
-Create:
-
-abstract class Employee
-
-Child:
-
-FullTimeEmployee
-PartTimeEmployee
-ContractEmployee
-15. Payment Processing System
-Problem Statement
-
-Payment methods process payments differently.
-
-Create:
-
-abstract class Payment
-
-Child:
-
-CreditCard
-DebitCard
-UPI
-16. Hospital Billing System
-Problem Statement
-
-Hospital charges differ by patient type.
-
-Create:
-
-abstract class Patient
-
-Child:
-
-GeneralPatient
-ICUPatient
-EmergencyPatient
-17. Smart Appliance Controller
-Problem Statement
-
-Different appliances behave differently.
-
-Create:
-
-abstract class Appliance
-
-Child:
-
-Fan
-AC
-WashingMachine
-18. Report Card Generator
-Problem Statement
-
-Different grading systems exist.
-
-Create:
-
-abstract class Student
-
-Child:
-
-SchoolStudent
-CollegeStudent
-
-Each generates grades differently.
-
-19. Courier Service Pricing
-Problem Statement
-
-Pricing depends on package type.
-
-Create:
-
-abstract class Courier
-
-Child:
-
-NormalCourier
-ExpressCourier
-SameDayCourier
-20. Ticket Booking System
-Problem Statement
-
-Ticket prices differ by seat category.
-
-Create:
-
-abstract class Ticket
-
-Child:
-
-SilverTicket
-GoldTicket
-PlatinumTicket
-21. Online Subscription Plans
-Problem Statement
-
-Streaming app has multiple subscription plans.
-
-Create:
-
-abstract class Subscription
-
-Child:
-
-BasicPlan
-StandardPlan
-PremiumPlan
-
-Each has different:
-
-price
-screen limits
-22. Notification Service
-Problem Statement
-
-Application sends notifications differently.
-
-Create:
-
-abstract class Notification
-
-Child:
-
-EmailNotification
-SMSNotification
-PushNotification
-23. Banking Withdrawal System
-Problem Statement
-
-Withdrawal rules vary by account type.
-
-Create:
-
-abstract class Account
-
-Child:
-
-SavingsAccount
-CurrentAccount
-24. Ride Sharing App Surge Pricing
-Problem Statement
-
-Surge pricing differs.
-
-Create:
-
-abstract class RidePricing
-
-Child:
-
-NormalTime
-PeakTime
-RainTime
-25. Employee Work Report System
-Problem Statement
-
-Different employees submit reports differently.
-
-Create:
-
-abstract class WorkReport
-
-Child:
-
-DeveloperReport
-TesterReport
-ManagerReport
-
 '''
+
+from abc import ABC, abstractmethod
+
+class Employee(ABC):
+
+  @abstractmethod
+  def calc_bonus():
+    pass
+
+  @abstractmethod
+  def display(self):
+    pass
+
+class Developer(Employee):
+  def __init__(self, id, name, sal):
+    self.__id = id
+    self.__name = name
+    self.__sal = sal
+    self.__bonus = Developer.calc_bonus(self.__sal)
+
+  @staticmethod
+  def calc_bonus(sal):
+    return sal * 0.2
+
+  def display(self):
+    print(f"{self.__id} | {self.__name} | Role: Developer | Salary: {self.__sal} Rs | Bonus: {self.__bonus} Rs")
+
+class Manager(Employee):
+  def __init__(self, id, name, sal):
+    self.__id = id
+    self.__name = name
+    self.__sal = sal
+    self.__bonus = Manager.calc_bonus(self.__sal)
+
+  @staticmethod
+  def calc_bonus(sal):
+    return sal * 0.35
+
+  def display(self):
+    print(f"{self.__id} | {self.__name} | Role: Manager | Salary: {self.__sal} Rs | Bonus: {self.__bonus} Rs")
+
+class Intern(Employee):
+  def __init__(self, id, name, sal):
+    self.__id = id
+    self.__name = name
+    self.__sal = sal
+    self.__bonus = Intern.calc_bonus()
+
+  @staticmethod
+  def calc_bonus():
+    return 5000
+
+  def display(self):
+    print(f"{self.__id} | {self.__name} | Role: Intern | Salary: {self.__sal} Rs | Bonus: {self.__bonus} Rs")
+
+d = Developer("1001", "Lakshya", 200000)
+d.display()
+print()
+m = Manager("1002", "Diksha", 400000)
+m.display()
+print()
+i = Intern("1003", "Ishant", 20000)
+i.display()
+print()
