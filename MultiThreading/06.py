@@ -1,19 +1,17 @@
+'''Q6. Thread with arguments
 
+Create a function that accepts:
+- Student name.
+- Roll number.
+- Marks.
+Execute the function using a thread and pass arguments using args.
+'''
 
-import threading
-import time
+from threading import Thread
+def student(name, rno, marks):
+    print("Student Name -->", name)
+    print("Roll No -->", rno)
+    print("Marks -->", marks)
 
-def fun():
-    for i in range(1, 11):
-        print(f"{i} --> {threading.current_thread().name}")
-        time.sleep(0.5)
-class Thread1(threading.Thread):
-    def run(self):
-        for i in range(1, 11):
-            print(f"{i} --> {threading.current_thread().name}")
-            time.sleep(0.5)
-t1 = threading.Thread(target = fun)     
-t2 = Thread1()      
-
-t1.start() 
-t2.start()
+t1 = Thread(target=student,args=["Diksha",23,89])
+t1.start()
