@@ -1,19 +1,22 @@
-f = None
-try:
-    f = open("f1.txt", "w+")
+'''3. Create and Write
 
-except FileNotFoundError as e:
-    print("File not found...")
+Using w+ mode:
 
+Create a file named notes.txt
+Write 5 lines into it
+Read and display all lines
+'''
 
-else:
-    print("File Exists...")
-    f.writelines((str(i) + "\n" for i in range(10)))
-    f.seek(0)
-    print(f.read())
-
-finally:
+def write():
     try:
-        f.close()
-    except AttributeError as e:
-        print("File is None Object ")
+        with open("notes.txt","a") as f:
+            f.write("Python is free ware means open source....\n")
+            f.write("Python is platform independent....\n")
+            f.write("Python is functional oriented programming language....\n")
+            f.write("python is object oriented programming.....\n")
+            f.write("Python is multiparadigm and dynamically typed programming language.....\n")
+            print("Write operation executed successfullly....\n")
+    except OSError as e:
+        print(e)
+
+write()
