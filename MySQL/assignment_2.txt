@@ -1,0 +1,104 @@
+Q1. One-to-One Relationship
+
+Create two tables: person and passport.
+
+Requirements:
+1. Person table: id, name, age.
+2. Passport table: id, passport_number, person_id.
+3. Make person_id a foreign key referencing person(id).
+4. Ensure one person can have only one passport.
+5. Insert 10 persons and 10 passports.
+
+ create table person(
+    -> id int primary key auto_increment,
+    -> name varchar(30) not null,
+    -> age int
+    -> );
+
+ CREATE TABLE passport (
+    id INT PRIMARY KEY AUTO_INCREMENT,    
+    passport_number VARCHAR(20) NOT NULL UNIQUE,    
+    person_id INT NOT NULL unique ,    
+    FOREIGN KEY (person_id) REFERENCES person(id)
+  );
+
+_____________________________________________________________________________________________________________
+
+Q2. One-to-Many Relationship
+
+Create two tables: department and employee.
+
+Requirements:
+1. Department: id, department_name.
+2. Employee: id, name, salary, department_id.
+3. One department can have multiple employees.
+4. Insert 5 departments and 20 employees.
+5. Write a query to display employees along with their department names.
+
+create table department(
+  id int primary key auto_increment,
+  department_name varchar(20) not null
+);
+
+create table employee(
+id int primary key auto_increment,
+name varchar(30) not null,
+salary int,
+department_id int not null,
+foreign key(department_id) references department(id)
+);
+
+select employee.id, employee.name as emp_name ,
+department.department_name as dep_name 
+from employee 
+inner join 
+department on 
+employee.department_id = department.id;
+
+_____________________________________________________________________________________________________________
+
+Q3. Many-to-Many Relationship
+
+Create three tables: student, course and student_course.
+
+Requirements:
+1. Student: id, name, email.
+2. Course: id, course_name, duration.
+3. Student_Course: student_id, course_id, enrollment_date.
+4. Create appropriate foreign keys.
+5. Use a composite primary key in the junction table.
+6. Insert 10 students, 5 courses and at least 20 enrollment records.
+
+create table student(
+id int primary key auto_increment,
+name varchar(30) not null,
+email varchar(60) unique
+);
+
+create table course(
+id int primary key auto_increment,
+name varchar(20) not null,
+duration int 
+);
+
+create table student_course(
+student_id int not null,
+foreign key(student_id) references student(id),
+course_id int not null,
+foreign key(course_id) references course(id),
+enrollment_date date,
+primary key(student_id, course_id)
+);
+
+_____________________________________________________________________________________________________________
+
+Q4. Mapping Identification
+
+Identify the relationship and justify your answer:
+1. Country and State. ==> one to many
+2. Student and College (assuming each student belongs to one college). ==> many to one
+3. Student and Course. ==> many to many
+4. Employee and Employee ID Card (assuming each employee has one unique ID card). ==> one to one
+5. Category and Product. ==> one to many
+_____________________________________________________________________________________________________________
+
