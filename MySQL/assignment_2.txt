@@ -231,4 +231,58 @@ Q18. RIGHT JOIN
 
 Display all orders along with customer details, including orders that do not have a matching customer (if the schema permits such data).
 
+ select orders.id as order_id, customer.name from customer right join orders on orders.customer_id = customer.id;
++----------+-------+
+| order_id | name  |
++----------+-------+
+|        1 | Rahul |
+|        6 | Rahul |
+|       19 | Rahul |
+|        2 | Amit  |
+|       12 | Amit  |
+|        3 | Priya |
+|       13 | Priya |
+|        4 | Sneha |
+|       14 | Sneha |
+|        5 | Vikas |
+|       15 | Vikas |
+|        7 | Neha  |
+|       16 | Neha  |
+|        8 | Rohit |
+|       17 | Rohit |
+|        9 | Pooja |
+|       18 | Pooja |
+|       10 | Karan |
+|       11 | Meera |
+|       20 | Meera |
++----------+-------+
+
+_____________________________________________________________________________________________________________
+
+Q19. Multiple Table JOIN
+
+Display the following information:
+- Customer name
+- Order ID
+- Order amount
+- Product name
+- Category name
+For this question, create an additional order_item table:
+order_item(
+    id,
+    order_id,
+    product_id,
+    quantity
+)
+
+_____________________________________________________________________________________________________________
+
+
+_____________________________________________________________________________________________________________
+
+
+_____________________________________________________________________________________________________________
+
+
+_____________________________________________________________________________________________________________
 
