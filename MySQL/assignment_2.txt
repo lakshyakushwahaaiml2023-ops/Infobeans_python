@@ -102,3 +102,133 @@ Identify the relationship and justify your answer:
 5. Category and Product. ==> one to many
 _____________________________________________________________________________________________________________
 
+Q5. Create a view named employee_details that displays employee ID, name, salary and department name.
+
+create view employee_details as
+    -> select employee.id, employee.name, employee.salary, department.name as dept_name from
+    -> employee inner join department on
+    -> employee.department_id = department.id;
+
+_____________________________________________________________________________________________________________
+
+Q6. Retrieve all records from employee_details.
+
+ select * from employee_details;
+
+_____________________________________________________________________________________________________________
+
+Q7. Create a view named high_salary_employees that displays employees whose salary is greater than 50,000.
+
+ create view high_salary_employees as
+    -> select employee.name, employee.salary from employee
+    -> where salary > 50000;
+_____________________________________________________________________________________________________________
+
+Q8. Update an employee's salary through the high_salary_employees view.
+
+ update high_salary_employees
+    -> set salary = 250000
+    -> where name = "Arjun";
+
+_____________________________________________________________________________________________________________
+
+Q9. Create a view named it_employees that displays only employees working in the IT department.
+
+create view it_employees as
+    -> select * from employee_details
+    -> where dept_name = "IT";
+
+_____________________________________________________________________________________________________________
+
+Q10. Try inserting a new employee through the employee_details view. Check whether MySQL allows the operation. Explain why.
+
+insert into it_employees(id, name, salary, dept_name)
+    -> values (101, "Lakshya", 300000, "AIML");
+ERROR 1393 (HY000): Can not modify more than one base table through a join view 'assignment2.it_employees'
+
+_____________________________________________________________________________________________________________
+
+Q11. Create a view named department_salary_summary displaying:
+- Department name
+- Total employees
+- Average salary
+- Maximum salary
+- Minimum salary
+
+CREATE VIEW department_salary_summary AS
+SELECT
+    d.name AS department_name,
+    COUNT(e.id) AS total_employees,
+    AVG(e.salary) AS average_salary,
+    MAX(e.salary) AS maximum_salary,
+    MIN(e.salary) AS minimum_salary
+FROM department d
+INNER JOIN employee e
+ON d.id = e.department_id
+GROUP BY d.id, d.name;
+_____________________________________________________________________________________________________________
+
+Q12. Try updating a record through department_salary_summary. Explain why it succeeds or fails.
+
+mysql> update department_salary_summary
+    -> set maximum_salary = 10000
+    -> where departmrnt_name = 'Sales';
+ERROR 1288 (HY000): The target table department_salary_summary of the UPDATE is not updatable
+
+_____________________________________________________________________________________________________________
+
+Q13. Display all views available in your database.
+
+SHOW FULL TABLES
+    -> WHERE TABLE_TYPE = 'VIEW';
+
+_____________________________________________________________________________________________________________
+
+Q14. Check whether a particular view is updatable using information_schema.VIEWS.
+
+mysql> select
+    -> TABLE_NAME,
+    -> IS_UPDATABLE
+    -> from information_schema.VIEWS
+    -> where TABLE_SCHEMA = DATABASE();
++---------------------------+--------------+
+| TABLE_NAME                | IS_UPDATABLE |
++---------------------------+--------------+
+| department_salary_summary | NO           |
+| employee_details          | YES          |
+| high_salary_employees     | YES          |
+| it_employees              | YES          |
++---------------------------+--------------+
+_____________________________________________________________________________________________________________
+
+Q15. Delete the view high_salary_employees.
+
+ drop view high_salary_employees;
+_____________________________________________________________________________________________________________
+
+Q16. INNER JOIN
+
+Display customer names along with their order IDs and order amounts.
+
+select customer.name, orders.id, orders.amount from
+customer inner join orders
+on customer.id = orders.customer_id;
+
+_____________________________________________________________________________________________________________
+
+Q17. LEFT JOIN
+
+Display all customers, including customers who have not placed any orders.
+
+select customer.id, customer.name, orders.order_date as order_date
+from customer left join orders
+on customer.id = orders.customer_id;
+
+_____________________________________________________________________________________________________________
+
+
+Q18. RIGHT JOIN
+
+Display all orders along with customer details, including orders that do not have a matching customer (if the schema permits such data).
+
+
