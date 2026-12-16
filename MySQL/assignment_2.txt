@@ -341,9 +341,127 @@ Q21. Aggregate JOIN
 
 Display the total number of orders placed by each customer.
 
-select customer.name, count(*) 
+SELECT
+    customer.name,
+    COUNT(orders.customer_id) AS total_orders
+FROM customer
+INNER JOIN orders
+ON customer.id = orders.customer_id
+GROUP BY customer.id, customer.name;
+_____________________________________________________________________________________________________________
+
+Q22. GROUP BY with JOIN
+
+Display department-wise employee count and average salary.
+
+select department, count(*) as total_employees, avg(salary) as avg_salary from employee
+group by department;
+_____________________________________________________________________________________________________________
+
+Q23. HAVING with JOIN
+
+Display only those departments whose average salary is greater than 40,000.
+
+select department, count(*) as total_employees, avg(salary) as avg_salary from employee
+group by department
+having avg(salary) > 50000;
+
+_____________________________________________________________________________________________________________
+
+Q24. Multiple JOINs
+
+Display student names, course names and enrollment dates using the student, course and student_course tables.
+
+select student.name as stud_name, course.name as course_name, student_course.enrollment_date 
+from student_course 
+inner join course on student_course.course_id = course.id
+inner join student on student.id = student_course.student_id;
+
++-----------+------------------+-----------------+
+| stud_name | course_name      | enrollment_date |
++-----------+------------------+-----------------+
+| Rahul     | Python           | 2026-01-05      |
+| Priya     | Python           | 2026-01-07      |
+| Sneha     | Python           | 2026-01-18      |
+| Rohit     | Python           | 2026-01-13      |
+| Meera     | Python           | 2026-01-17      |
+| Amit      | Java             | 2026-01-06      |
+| Vikas     | Java             | 2026-01-09      |
+| Rohit     | Java             | 2026-01-25      |
+| Karan     | Java             | 2026-01-30      |
+| Rahul     | SQL              | 2026-01-10      |
+| Amit      | SQL              | 2026-01-12      |
+| Neha      | SQL              | 2026-01-11      |
+| Pooja     | SQL              | 2026-01-28      |
+| Sneha     | Web Development  | 2026-01-08      |
+| Neha      | Web Development  | 2026-01-22      |
+| Karan     | Web Development  | 2026-01-16      |
+| Priya     | Machine Learning | 2026-01-15      |
+| Vikas     | Machine Learning | 2026-01-20      |
+| Pooja     | Machine Learning | 2026-01-14      |
+| Meera     | Machine Learning | 2026-02-01      |
++-----------+------------------+-----------------+
+
+_____________________________________________________________________________________________________________
+
+Q25. Find Records Without Matching Records
+
+Write queries to find:
+1. Customers who have never placed an order.
+2. Products that have never been ordered.
+3. Departments that have no employees.
+Part 4: Cascading Operations (20 Marks)
+Use the following relationship:
+
+country → state → city → user
+
+
+_____________________________________________________________________________________________________________
+
+Q26. ON DELETE CASCADE
+
+Create the following tables with cascading delete:
+CREATE TABLE country (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    country_name VARCHAR(100)
+);
+
+CREATE TABLE state (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    state_name VARCHAR(100),
+    country_id INT,
+    FOREIGN KEY (country_id)
+    REFERENCES country(id)
+    ON DELETE CASCADE
+);
+
+
+Insert sample records and delete one country.
+
+Observe what happens to its associated states.
+
+
 _____________________________________________________________________________________________________________
 
 
+Q27. Cascading Delete with Three Tables
+
+Create:
+- Country
+- State
+- City
+Configure ON DELETE CASCADE on both foreign keys.
+
+Delete one country and observe whether its states and cities are automatically deleted.
+
 _____________________________________________________________________________________________________________
 
+
+Q28. ON UPDATE CASCADE
+
+Create two tables:
+- Department
+- Employee
+Configure ON UPDATE CASCADE on the foreign key.
+
+Update the department's primary key and observe the employee table
