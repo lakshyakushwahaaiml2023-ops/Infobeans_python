@@ -275,12 +275,73 @@ order_item(
     quantity
 )
 
+select customer.name as cust_name, orders.id as order_id, orders.amount as amount, product.product_name as prod_name, category.category_name as category from
+order_item 
+inner join orders on order_item.order_id = orders.id
+inner join customer on customer.id = orders.customer_id
+inner join product on order_item.product_id = product.id
+inner join category on category.id = product.category_id;
+
++-----------+----------+----------+------------------+-------------+
+| cust_name | order_id | amount   | prod_name        | category    |
++-----------+----------+----------+------------------+-------------+
+| Rahul     |        1 | 55000.00 | Laptop           | Electronics |
+| Priya     |       13 |  5000.00 | Laptop           | Electronics |
+| Amit      |        2 | 25000.00 | Mobile           | Electronics |
+| Sneha     |       14 |   800.00 | Mobile           | Electronics |
+| Rahul     |        1 | 55000.00 | Headphones       | Electronics |
+| Rohit     |        8 | 25000.00 | Headphones       | Electronics |
+| Amit      |        2 | 25000.00 | Smart Watch      | Electronics |
+| Priya     |        3 |  2800.00 | T-Shirt          | Clothing    |
+| Karan     |       10 |   450.00 | T-Shirt          | Clothing    |
+| Priya     |        3 |  2800.00 | Jeans            | Clothing    |
+| Karan     |       10 |   450.00 | Jeans            | Clothing    |
+| Sneha     |        4 |  1500.00 | Jacket           | Clothing    |
+| Vikas     |        5 |  3000.00 | Office Chair     | Furniture   |
+| Vikas     |       15 | 15000.00 | Office Chair     | Furniture   |
+| Vikas     |        5 |  3000.00 | Study Table      | Furniture   |
+| Rahul     |        6 |  7000.00 | Sofa             | Furniture   |
+| Sneha     |        4 |  1500.00 | Python Book      | Books       |
+| Pooja     |        9 |   600.00 | Python Book      | Books       |
+| Rahul     |        6 |  7000.00 | SQL Book         | Books       |
+| Pooja     |        9 |   600.00 | SQL Book         | Books       |
+| Neha      |        7 |  9000.00 | Cricket Bat      | Sports      |
+| Meera     |       11 |  2500.00 | Cricket Bat      | Sports      |
+| Neha      |        7 |  9000.00 | Football         | Sports      |
+| Amit      |       12 |  1200.00 | Football         | Sports      |
+| Rohit     |        8 | 25000.00 | Badminton Racket | Sports      |
++-----------+----------+----------+------------------+-------------+
+
 _____________________________________________________________________________________________________________
 
+Q20. Self JOIN
+
+Create an employee table with manager_id referencing employee.id.
+
+Display employee names along with their manager names.
+
+select e1.id as emp_id, e1.name as emp_name, e2.name as manager_name from employee e1 join employee e2 on e1.manager_id = e2.id;
++--------+----------+--------------+
+| emp_id | emp_name | manager_name |
++--------+----------+--------------+
+|      2 | Rahul    | Amit         |
+|      3 | Priya    | Amit         |
+|      4 | Sneha    | Amit         |
+|      5 | Vikas    | Rahul        |
+|      6 | Neha     | Rahul        |
+|      7 | Rohit    | Priya        |
+|      8 | Pooja    | Priya        |
+|      9 | Karan    | Sneha        |
+|     10 | Meera    | Sneha        |
++--------+----------+--------------+
 
 _____________________________________________________________________________________________________________
 
+Q21. Aggregate JOIN
 
+Display the total number of orders placed by each customer.
+
+select customer.name, count(*) 
 _____________________________________________________________________________________________________________
 
 
