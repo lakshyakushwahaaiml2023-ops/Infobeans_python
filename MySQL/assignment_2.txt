@@ -410,13 +410,14 @@ Write queries to find:
 1. Customers who have never placed an order.
 2. Products that have never been ordered.
 3. Departments that have no employees.
+
+
+
+_____________________________________________________________________________________________________________
 Part 4: Cascading Operations (20 Marks)
 Use the following relationship:
 
 country → state → city → user
-
-
-_____________________________________________________________________________________________________________
 
 Q26. ON DELETE CASCADE
 
