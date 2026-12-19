@@ -1,0 +1,590 @@
+Part 1: Basic Level
+1. Display the total number of employees in each department.
+========================================================================================================================
+select department, count(*) as total_employees
+from employee group by department;
+
++------------+-----------------+
+| department | total_employees |
++------------+-----------------+
+| it         |               8 |
+| hr         |               6 |
+| sales      |               6 |
+| finance    |               6 |
+| marketing  |               4 |
++------------+-----------------+
+========================================================================================================================
+2. Find the average salary of each department.
+========================================================================================================================
+select department, avg(salary) as avg_salary 
+from employee group by department;
+
++------------+--------------+
+| department | avg_salary   |
++------------+--------------+
+| it         | 65000.000000 |
+| hr         | 45666.666667 |
+| sales      | 35166.666667 |
+| finance    | 55166.666667 |
+| marketing  | 37500.000000 |
++------------+--------------+
+========================================================================================================================
+3. Find the maximum salary in each department.
+========================================================================================================================
+select department, max(salary) as max_salary
+from employee group by department;
+
++------------+------------+
+| department | max_salary |
++------------+------------+
+| it         |   80000.00 |
+| hr         |   62000.00 |
+| sales      |   46000.00 |
+| finance    |   60000.00 |
+| marketing  |   48000.00 |
++------------+------------+
+========================================================================================================================
+4. Find the minimum salary in each department.
+========================================================================================================================
+select department, min(salary) as min_salary
+from employee group by department;
+
++------------+------------+
+| department | min_salary |
++------------+------------+
+| it         |   35000.00 |
+| hr         |   40000.00 |
+| sales      |   28000.00 |
+| finance    |   50000.00 |
+| marketing  |   31000.00 |
++------------+------------+
+========================================================================================================================
+5. Calculate the total salary expenditure of each department.
+========================================================================================================================
+select department, sum(salary) as total_expenditure
+from employee group by department;
+
++------------+-------------------+
+| department | total_expenditure |
++------------+-------------------+
+| it         |         520000.00 |
+| hr         |         274000.00 |
+| sales      |         211000.00 |
+| finance    |         331000.00 |
+| marketing  |         150000.00 |
++------------+-------------------+
+========================================================================================================================
+6. Count how many employees work in each city.
+========================================================================================================================
+select city, count(*) as total_employees
+from employee group by city;
+
++--------+-----------------+
+| city   | total_employees |
++--------+-----------------+
+| indore |               7 |
+| bhopal |               6 |
+| pune   |               6 |
+| mumbai |               6 |
+| delhi  |               5 |
++--------+-----------------+
+========================================================================================================================
+7. Find the average salary of employees in each city.
+========================================================================================================================
+select city, avg(salary) as avg_salary
+from employee group by city;
+
++--------+--------------+
+| city   | avg_salary   |
++--------+--------------+
+| indore | 47000.000000 |
+| bhopal | 46833.333333 |
+| pune   | 47833.333333 |
+| mumbai | 55166.666667 |
+| delhi  | 51600.000000 |
++--------+--------------+
+========================================================================================================================
+8. Display department-wise employee count and average salary.
+========================================================================================================================
+select department, count(*) as total_employees, avg(salary) as avg_salary
+from employee group by department;
+
++------------+-----------------+--------------+
+| department | total_employees | avg_salary   |
++------------+-----------------+--------------+
+| it         |               8 | 65000.000000 |
+| hr         |               6 | 45666.666667 |
+| sales      |               6 | 35166.666667 |
+| finance    |               6 | 55166.666667 |
+| marketing  |               4 | 37500.000000 |
++------------+-----------------+--------------+
+========================================================================================================================
+
+Part 2: Intermediate Level
+9. Find departments having more than 5 employees.
+========================================================================================================================
+select department, count(*) as total_employees
+from employee group by department
+having count(*) > 5;
+
++------------+-----------------+
+| department | total_employees |
++------------+-----------------+
+| it         |               8 |
+| hr         |               6 |
+| sales      |               6 |
+| finance    |               6 |
++------------+-----------------+
+========================================================================================================================
+   
+10. Find departments where the average salary is greater than ₹60,000.
+========================================================================================================================
+select department, avg(salary) as avg_salary 
+from employee group by department
+having avg(salary) > 60000;
+
++------------+--------------+
+| department | avg_salary   |
++------------+--------------+
+| it         | 65000.000000 |
++------------+--------------+
+========================================================================================================================
+    
+11. Find departments where the total salary expenditure is greater than ₹2,00,000.
+========================================================================================================================
+select department, sum(salary) as total_expenditure
+from employee group by department
+having sum(salary) > 200000;
+
++------------+-------------------+
+| department | total_expenditure |
++------------+-------------------+
+| it         |         520000.00 |
+| hr         |         274000.00 |
+| sales      |         211000.00 |
+| finance    |         331000.00 |
++------------+-------------------+
+========================================================================================================================
+12. Find cities having more than 5 employees.
+========================================================================================================================
+select city, count(*) as total_emps
+from employee group by city
+having count(*) > 5;
+
++--------+------------+
+| city   | total_emps |
++--------+------------+
+| indore |          7 |
+| bhopal |          6 |
+| pune   |          6 |
+| mumbai |          6 |
++--------+------------+
+========================================================================================================================
+13. Find departments where the minimum salary is greater than ₹50,000.
+========================================================================================================================
+select department, min(salary) as min_salary
+from employee group by department
+having min(salary) > 50000;
+
+Empty set
+========================================================================================================================
+    
+14. Find departments having at least 3 employees earning more than ₹60,000.
+========================================================================================================================
+select department, count(*) as total_emps
+from employee where salary > 60000
+group by department
+having count(*) > 3;
+
++------------+------------+
+| department | total_emps |
++------------+------------+
+| it         |          6 |
++------------+------------+
+========================================================================================================================
+    
+15. Find cities where the average employee salary is greater than ₹50,000.
+========================================================================================================================
+select city, avg(salary) as avg_salary
+from employee 
+group by city
+having avg(salary) > 50000;
+
++--------+--------------+
+| city   | avg_salary   |
++--------+--------------+
+| mumbai | 55166.666667 |
+| delhi  | 51600.000000 |
++--------+--------------+
+========================================================================================================================
+    
+16. Find departments where the salary difference between the highest-paid and 
+lowest-paid employee is greater than ₹30,000.
+========================================================================================================================
+select department, max(salary) - min(salary) as diff
+from employee group by department
+having (max(salary) - min(salary)) > 30000;
+
++------------+----------+
+| department | diff     |
++------------+----------+
+| it         | 45000.00 |
++------------+----------+
+========================================================================================================================
+  
+===================================================
+Section A: ROW_NUMBER(), RANK() and DENSE_RANK()
+Basic – 5 Questions
+1. Display all employees with a unique row number based on salary in descending order.
+========================================================================================================================
+select *, row_number() over(order by salary desc) as ranks from employee;
+
++----+--------+----------+------------+--------+-------+
+| id | name   | salary   | department | city   | ranks |
++----+--------+----------+------------+--------+-------+
+| 19 | akash  | 80000.00 | it         | mumbai |     1 |
+| 13 | varun  | 75000.00 | it         | pune   |     2 |
+| 27 | gagan  | 72000.00 | it         | bhopal |     3 |
+|  7 | vikas  | 70000.00 | it         | delhi  |     4 |
+| 23 | mohit  | 68000.00 | it         | indore |     5 |
+| 10 | anjali | 65000.00 | it         | mumbai |     6 |
+| 18 | meena  | 62000.00 | hr         | pune   |     7 |
+|  5 | rohit  | 60000.00 | finance    | mumbai |     8 |
+| 15 | manish | 58000.00 | finance    | bhopal |     9 |
+| 25 | tarun  | 57000.00 | finance    | indore |    10 |
+|  3 | amit   | 55000.00 | it         | indore |    11 |
+| 29 | aman   | 54000.00 | finance    | mumbai |    12 |
+| 21 | deepak | 52000.00 | finance    | delhi  |    13 |
+|  9 | karan  | 50000.00 | finance    | pune   |    14 |
+| 16 | divya  | 48000.00 | marketing  | delhi  |    15 |
+| 28 | sonal  | 46000.00 | sales      | delhi  |    16 |
+|  2 | priya  | 45000.00 | hr         | bhopal |    17 |
+| 24 | kiran  | 44000.00 | hr         | mumbai |    18 |
+| 12 | simran | 42000.00 | hr         | delhi  |    19 |
+| 30 | riya   | 41000.00 | hr         | bhopal |    20 |
+|  6 | sneha  | 40000.00 | hr         | indore |    21 |
+| 22 | rani   | 39000.00 | sales      | pune   |    22 |
+| 11 | arjun  | 38000.00 | marketing  | indore |    23 |
+| 17 | sahil  | 36000.00 | sales      | indore |    24 |
+|  1 | rahul  | 35000.00 | it         | indore |    25 |
+| 20 | isha   | 33000.00 | marketing  | bhopal |    26 |
+|  8 | pooja  | 32000.00 | sales      | bhopal |    27 |
+| 26 | nisha  | 31000.00 | marketing  | pune   |    28 |
+|  4 | neha   | 30000.00 | sales      | pune   |    29 |
+| 14 | kavita | 28000.00 | sales      | mumbai |    30 |
++----+--------+----------+------------+--------+-------+
+========================================================================================================================
+   
+2. Display employees with their salary rank using RANK().
+========================================================================================================================
+select *, rank() over(order by salary desc) as salary_rank
+from employee limit 5;
+
++----+-------+----------+------------+--------+-------------+
+| id | name  | salary   | department | city   | salary_rank |
++----+-------+----------+------------+--------+-------------+
+| 19 | akash | 80000.00 | it         | mumbai |           1 |
+| 13 | varun | 75000.00 | it         | pune   |           2 |
+| 27 | gagan | 72000.00 | it         | bhopal |           3 |
+|  7 | vikas | 70000.00 | it         | delhi  |           4 |
+| 23 | mohit | 68000.00 | it         | indore |           5 |
++----+-------+----------+------------+--------+-------------+
+========================================================================================================================
+
+3. Display employees with their salary rank using DENSE_RANK().
+========================================================================================================================
+select *, dense_rank() over(order by salary desc) as salary_rank
+from employee limit 5;
+
++----+-------+----------+------------+--------+-------------+
+| id | name  | salary   | department | city   | salary_rank |
++----+-------+----------+------------+--------+-------------+
+| 19 | akash | 80000.00 | it         | mumbai |           1 |
+| 13 | varun | 75000.00 | it         | pune   |           2 |
+| 27 | gagan | 72000.00 | it         | bhopal |           3 |
+|  7 | vikas | 70000.00 | it         | delhi  |           4 |
+| 23 | mohit | 68000.00 | it         | indore |           5 |
++----+-------+----------+------------+--------+-------------+
+========================================================================================================================
+
+4. Find the second-highest salary employee in the company using DENSE_RANK().
+========================================================================================================================
+with ranks as (
+  select *, dense_rank() over (order by salary desc) as salary_rank
+  from employee
+  ) select * from ranks where salary_rank = 2;
+
++----+-------+----------+------------+------+-------------+
+| id | name  | salary   | department | city | salary_rank |
++----+-------+----------+------------+------+-------------+
+| 13 | varun | 75000.00 | it         | pune |           2 |
++----+-------+----------+------------+------+-------------+
+========================================================================================================================
+   
+5. Find the third-highest distinct salary in the company.
+========================================================================================================================
+with ranks as (
+  select *, dense_rank() over (order by salary desc) as salary_rank
+  from employee
+  ) select * from ranks where salary_rank = 3;
+
++----+-------+----------+------------+--------+-------------+
+| id | name  | salary   | department | city   | salary_rank |
++----+-------+----------+------------+--------+-------------+
+| 27 | gagan | 72000.00 | it         | bhopal |           3 |
++----+-------+----------+------------+--------+-------------+
+========================================================================================================================
+   
+Section B: PARTITION BY
+Intermediate – 5 Questions
+6. Assign a unique row number to employees within each department based on salary.
+========================================================================================================================
+select *, row_number() over(
+  partition by department 
+  order by salary desc) as salary_rank
+from employee;
+
++----+--------+----------+------------+--------+-------------+
+| id | name   | salary   | department | city   | salary_rank |
++----+--------+----------+------------+--------+-------------+
+|  5 | rohit  | 60000.00 | finance    | mumbai |           1 |
+| 15 | manish | 58000.00 | finance    | bhopal |           2 |
+| 25 | tarun  | 57000.00 | finance    | indore |           3 |
+| 29 | aman   | 54000.00 | finance    | mumbai |           4 |
+| 21 | deepak | 52000.00 | finance    | delhi  |           5 |
+|  9 | karan  | 50000.00 | finance    | pune   |           6 |
+| 18 | meena  | 62000.00 | hr         | pune   |           1 |
+|  2 | priya  | 45000.00 | hr         | bhopal |           2 |
+| 24 | kiran  | 44000.00 | hr         | mumbai |           3 |
+| 12 | simran | 42000.00 | hr         | delhi  |           4 |
+| 30 | riya   | 41000.00 | hr         | bhopal |           5 |
+|  6 | sneha  | 40000.00 | hr         | indore |           6 |
+| 19 | akash  | 80000.00 | it         | mumbai |           1 |
+| 13 | varun  | 75000.00 | it         | pune   |           2 |
+| 27 | gagan  | 72000.00 | it         | bhopal |           3 |
+|  7 | vikas  | 70000.00 | it         | delhi  |           4 |
+| 23 | mohit  | 68000.00 | it         | indore |           5 |
+| 10 | anjali | 65000.00 | it         | mumbai |           6 |
+|  3 | amit   | 55000.00 | it         | indore |           7 |
+|  1 | rahul  | 35000.00 | it         | indore |           8 |
+| 16 | divya  | 48000.00 | marketing  | delhi  |           1 |
+| 11 | arjun  | 38000.00 | marketing  | indore |           2 |
+| 20 | isha   | 33000.00 | marketing  | bhopal |           3 |
+| 26 | nisha  | 31000.00 | marketing  | pune   |           4 |
+| 28 | sonal  | 46000.00 | sales      | delhi  |           1 |
+| 22 | rani   | 39000.00 | sales      | pune   |           2 |
+| 17 | sahil  | 36000.00 | sales      | indore |           3 |
+|  8 | pooja  | 32000.00 | sales      | bhopal |           4 |
+|  4 | neha   | 30000.00 | sales      | pune   |           5 |
+| 14 | kavita | 28000.00 | sales      | mumbai |           6 |
++----+--------+----------+------------+--------+-------------+
+========================================================================================================================
+
+7. Calculate the department-wise average salary without using GROUP BY.
+========================================================================================================================
+select department, avg(salary) over (partition by department) as avg_salary
+from employee;
+
++------------+--------------+
+| department | avg_salary   |
++------------+--------------+
+| finance    | 55166.666667 |
+| finance    | 55166.666667 |
+| finance    | 55166.666667 |
+| finance    | 55166.666667 |
+| finance    | 55166.666667 |
+| finance    | 55166.666667 |
+| hr         | 45666.666667 |
+| hr         | 45666.666667 |
+| hr         | 45666.666667 |
+| hr         | 45666.666667 |
+| hr         | 45666.666667 |
+| hr         | 45666.666667 |
+| it         | 65000.000000 |
+| it         | 65000.000000 |
+| it         | 65000.000000 |
+| it         | 65000.000000 |
+| it         | 65000.000000 |
+| it         | 65000.000000 |
+| it         | 65000.000000 |
+| it         | 65000.000000 |
+| marketing  | 37500.000000 |
+| marketing  | 37500.000000 |
+| marketing  | 37500.000000 |
+| marketing  | 37500.000000 |
+| sales      | 35166.666667 |
+| sales      | 35166.666667 |
+| sales      | 35166.666667 |
+| sales      | 35166.666667 |
+| sales      | 35166.666667 |
+| sales      | 35166.666667 |
++------------+--------------+
+========================================================================================================================
+   
+8. Calculate the total salary of each department and display it alongside every employee.
+========================================================================================================================
+select *, sum(salary) over (partition by department) as total_salary
+from employee;
+
++----+--------+----------+------------+--------+--------------+
+| id | name   | salary   | department | city   | total_salary |
++----+--------+----------+------------+--------+--------------+
+|  5 | rohit  | 60000.00 | finance    | mumbai |    331000.00 |
+|  9 | karan  | 50000.00 | finance    | pune   |    331000.00 |
+| 15 | manish | 58000.00 | finance    | bhopal |    331000.00 |
+| 21 | deepak | 52000.00 | finance    | delhi  |    331000.00 |
+| 25 | tarun  | 57000.00 | finance    | indore |    331000.00 |
+| 29 | aman   | 54000.00 | finance    | mumbai |    331000.00 |
+|  2 | priya  | 45000.00 | hr         | bhopal |    274000.00 |
+|  6 | sneha  | 40000.00 | hr         | indore |    274000.00 |
+| 12 | simran | 42000.00 | hr         | delhi  |    274000.00 |
+| 18 | meena  | 62000.00 | hr         | pune   |    274000.00 |
+| 24 | kiran  | 44000.00 | hr         | mumbai |    274000.00 |
+| 30 | riya   | 41000.00 | hr         | bhopal |    274000.00 |
+|  1 | rahul  | 35000.00 | it         | indore |    520000.00 |
+|  3 | amit   | 55000.00 | it         | indore |    520000.00 |
+|  7 | vikas  | 70000.00 | it         | delhi  |    520000.00 |
+| 10 | anjali | 65000.00 | it         | mumbai |    520000.00 |
+| 13 | varun  | 75000.00 | it         | pune   |    520000.00 |
+| 19 | akash  | 80000.00 | it         | mumbai |    520000.00 |
+| 23 | mohit  | 68000.00 | it         | indore |    520000.00 |
+| 27 | gagan  | 72000.00 | it         | bhopal |    520000.00 |
+| 11 | arjun  | 38000.00 | marketing  | indore |    150000.00 |
+| 16 | divya  | 48000.00 | marketing  | delhi  |    150000.00 |
+| 20 | isha   | 33000.00 | marketing  | bhopal |    150000.00 |
+| 26 | nisha  | 31000.00 | marketing  | pune   |    150000.00 |
+|  4 | neha   | 30000.00 | sales      | pune   |    211000.00 |
+|  8 | pooja  | 32000.00 | sales      | bhopal |    211000.00 |
+| 14 | kavita | 28000.00 | sales      | mumbai |    211000.00 |
+| 17 | sahil  | 36000.00 | sales      | indore |    211000.00 |
+| 22 | rani   | 39000.00 | sales      | pune   |    211000.00 |
+| 28 | sonal  | 46000.00 | sales      | delhi  |    211000.00 |
++----+--------+----------+------------+--------+--------------+
+========================================================================================================================
+
+9. Find the highest-paid employee in each department.
+========================================================================================================================
+ with ranks as (
+  select *, row_number() over (
+    partition by department order by salary desc) as salary_rank
+  from employee
+) select * from ranks where salary_rank = 1;
+
++----+-------+----------+------------+--------+-------------+
+| id | name  | salary   | department | city   | salary_rank |
++----+-------+----------+------------+--------+-------------+
+|  5 | rohit | 60000.00 | finance    | mumbai |           1 |
+| 18 | meena | 62000.00 | hr         | pune   |           1 |
+| 19 | akash | 80000.00 | it         | mumbai |           1 |
+| 16 | divya | 48000.00 | marketing  | delhi  |           1 |
+| 28 | sonal | 46000.00 | sales      | delhi  |           1 |
++----+-------+----------+------------+--------+-------------+
+========================================================================================================================
+   
+10. Find the second-highest-paid employee in each department. Handle duplicate salaries correctly.
+========================================================================================================================
+ with ranks as (
+  select *, dense_rank() over (
+    partition by department order by salary desc) as salary_rank
+  from employee
+) select * from ranks where salary_rank = 2;
+
++----+--------+----------+------------+--------+-------------+
+| id | name   | salary   | department | city   | salary_rank |
++----+--------+----------+------------+--------+-------------+
+| 15 | manish | 58000.00 | finance    | bhopal |           2 |
+|  2 | priya  | 45000.00 | hr         | bhopal |           2 |
+| 13 | varun  | 75000.00 | it         | pune   |           2 |
+| 11 | arjun  | 38000.00 | marketing  | indore |           2 |
+| 22 | rani   | 39000.00 | sales      | pune   |           2 |
++----+--------+----------+------------+--------+-------------+
+========================================================================================================================
+11. Find the top 2 highest-paid employees from each department.
+========================================================================================================================
+ with ranks as (
+  select *, row_number() over (
+    partition by department order by salary desc) as salary_rank
+  from employee
+) select * from ranks where salary_rank <= 2;
+
++----+--------+----------+------------+--------+-------------+
+| id | name   | salary   | department | city   | salary_rank |
++----+--------+----------+------------+--------+-------------+
+|  5 | rohit  | 60000.00 | finance    | mumbai |           1 |
+| 15 | manish | 58000.00 | finance    | bhopal |           2 |
+| 18 | meena  | 62000.00 | hr         | pune   |           1 |
+|  2 | priya  | 45000.00 | hr         | bhopal |           2 |
+| 19 | akash  | 80000.00 | it         | mumbai |           1 |
+| 13 | varun  | 75000.00 | it         | pune   |           2 |
+| 16 | divya  | 48000.00 | marketing  | delhi  |           1 |
+| 11 | arjun  | 38000.00 | marketing  | indore |           2 |
+| 28 | sonal  | 46000.00 | sales      | delhi  |           1 |
+| 22 | rani   | 39000.00 | sales      | pune   |           2 |
++----+--------+----------+------------+--------+-------------+
+========================================================================================================================
+
+12. Find the bottom 2 lowest-paid employees from each department.
+========================================================================================================================
+ with ranks as (
+  select *, row_number() over (
+    partition by department order by salary asc) as salary_rank
+  from employee
+) select * from ranks where salary_rank <= 2;
+
++----+--------+----------+------------+--------+-------------+
+| id | name   | salary   | department | city   | salary_rank |
++----+--------+----------+------------+--------+-------------+
+|  9 | karan  | 50000.00 | finance    | pune   |           1 |
+| 21 | deepak | 52000.00 | finance    | delhi  |           2 |
+|  6 | sneha  | 40000.00 | hr         | indore |           1 |
+| 30 | riya   | 41000.00 | hr         | bhopal |           2 |
+|  1 | rahul  | 35000.00 | it         | indore |           1 |
+|  3 | amit   | 55000.00 | it         | indore |           2 |
+| 26 | nisha  | 31000.00 | marketing  | pune   |           1 |
+| 20 | isha   | 33000.00 | marketing  | bhopal |           2 |
+| 14 | kavita | 28000.00 | sales      | mumbai |           1 |
+|  4 | neha   | 30000.00 | sales      | pune   |           2 |
++----+--------+----------+------------+--------+-------------+
+========================================================================================================================
+
+13. Find employees whose salary is greater than their department's average salary.
+========================================================================================================================
+with ranks as(
+  select *, avg(salary) over (partition by department) as avg_dept_salary
+  from employee
+) select * from ranks where salary > avg_dept_salary;
+
++----+--------+----------+------------+--------+-----------------+
+| id | name   | salary   | department | city   | avg_dept_salary |
++----+--------+----------+------------+--------+-----------------+
+|  5 | rohit  | 60000.00 | finance    | mumbai |    55166.666667 |
+| 15 | manish | 58000.00 | finance    | bhopal |    55166.666667 |
+| 25 | tarun  | 57000.00 | finance    | indore |    55166.666667 |
+| 18 | meena  | 62000.00 | hr         | pune   |    45666.666667 |
+|  7 | vikas  | 70000.00 | it         | delhi  |    65000.000000 |
+| 13 | varun  | 75000.00 | it         | pune   |    65000.000000 |
+| 19 | akash  | 80000.00 | it         | mumbai |    65000.000000 |
+| 23 | mohit  | 68000.00 | it         | indore |    65000.000000 |
+| 27 | gagan  | 72000.00 | it         | bhopal |    65000.000000 |
+| 11 | arjun  | 38000.00 | marketing  | indore |    37500.000000 |
+| 16 | divya  | 48000.00 | marketing  | delhi  |    37500.000000 |
+| 17 | sahil  | 36000.00 | sales      | indore |    35166.666667 |
+| 22 | rani   | 39000.00 | sales      | pune   |    35166.666667 |
+| 28 | sonal  | 46000.00 | sales      | delhi  |    35166.666667 |
++----+--------+----------+------------+--------+-----------------+
+========================================================================================================================
+14. Find departments where the highest salary is greater than ₹70,000.
+========================================================================================================================
+with ranks as(
+  select *, max(salary) over (partition by salary) as max_dept_salary
+  from employee
+) select * from ranks where max_dept_salary > 70000;
+
++----+-------+----------+------------+--------+-----------------+
+| id | name  | salary   | department | city   | max_dept_salary |
++----+-------+----------+------------+--------+-----------------+
+| 27 | gagan | 72000.00 | it         | bhopal |        72000.00 |
+| 13 | varun | 75000.00 | it         | pune   |        75000.00 |
+| 19 | akash | 80000.00 | it         | mumbai |        80000.00 |
++----+-------+----------+------------+--------+-----------------+
+========================================================================================================================
