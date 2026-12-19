@@ -408,10 +408,24 @@ Q25. Find Records Without Matching Records
 
 Write queries to find:
 1. Customers who have never placed an order.
+
+select c.id as customer_id, c.name as customer_name, o.order_date
+from customer c left join
+orders o on c.id = o.customer_id
+where o.order_date is NULL;
+
 2. Products that have never been ordered.
+
+select p.id as product_id, p.product_name as product_name from
+product p left join 
+order_item o on o.product_id = p.id
+where o.order_id is null;
+
 3. Departments that have no employees.
 
-
+select * from employee e right join department d
+on e.department = d.name 
+where e.department is null;
 
 _____________________________________________________________________________________________________________
 Part 4: Cascading Operations (20 Marks)
@@ -436,6 +450,26 @@ CREATE TABLE state (
     ON DELETE CASCADE
 );
 
+create table country(
+    -> id int primary key auto_increment,
+    -> name varchar(30) not null);
+
+create table state(
+    -> id int primary key auto_increment,
+    -> name varchar(30) not null,
+    -> country_id int not null,
+    -> foreign key(country_id) references country(id)
+    -> );
+
+ create table city(
+    -> id int primary key auto_increment,
+    -> name varchar(30) not null,
+    -> state_id int not null,
+    -> foreign key(state_id) references state(id)
+    -> );
+
+drop 
+
 
 Insert sample records and delete one country.
 
@@ -455,6 +489,90 @@ Configure ON DELETE CASCADE on both foreign keys.
 
 Delete one country and observe whether its states and cities are automatically deleted.
 
+ alter table state
+    -> drop foreign key state_ibfk_1; ====> How to drop existing foreign key...
+    
+ alter table state
+    -> add constraint state_fk
+    -> foreign key(country_id) references country(id)
+    -> on delete cascade;  ====> How to make on delete cascade...
+
+ alter table city
+    -> add constraint city_fk
+    -> foreign key(state_id) references state(id)
+    -> on delete cascade;
+
+mysql> select * from country;
++----+-----------+
+| id | name      |
++----+-----------+
+|  1 | India     |
+|  3 | Australia |
++----+-----------+
+2 rows in set (0.00 sec)
+
+mysql> select * from state;
++----+-----------------+------------+
+| id | name            | country_id |
++----+-----------------+------------+
+|  1 | Madhya Pradesh  |          1 |
+|  2 | Maharashtra     |          1 |
+|  3 | Rajasthan       |          1 |
+|  6 | New South Wales |          3 |
++----+-----------------+------------+
+4 rows in set (0.00 sec)
+
+
+mysql> select * from city;
++----+-----------+----------+
+| id | name      | state_id |
++----+-----------+----------+
+|  1 | Indore    |        1 |
+|  2 | Bhopal    |        1 |
+|  3 | Mumbai    |        2 |
+|  4 | Pune      |        2 |
+|  5 | Jaipur    |        3 |
+|  9 | Sydney    |        6 |
+| 10 | Newcastle |        6 |
++----+-----------+----------+
+7 rows in set (0.00 sec)
+
+mysql> delete from state where id = 2;
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from city;
++----+-----------+----------+
+| id | name      | state_id |
++----+-----------+----------+
+|  1 | Indore    |        1 |
+|  2 | Bhopal    |        1 |
+|  5 | Jaipur    |        3 |
+|  9 | Sydney    |        6 |
+| 10 | Newcastle |        6 |
++----+-----------+----------+
+5 rows in set (0.00 sec)
+
+mysql> delete from country where id = 3;
+Query OK, 1 row affected (0.00 sec)
+
+mysql> select * from state;
++----+----------------+------------+
+| id | name           | country_id |
++----+----------------+------------+
+|  1 | Madhya Pradesh |          1 |
+|  3 | Rajasthan      |          1 |
++----+----------------+------------+
+2 rows in set (0.00 sec)
+
+mysql> select * from city;
++----+--------+----------+
+| id | name   | state_id |
++----+--------+----------+
+|  1 | Indore |        1 |
+|  2 | Bhopal |        1 |
+|  5 | Jaipur |        3 |
++----+--------+----------+
+3 rows in set (0.00 sec)
 _____________________________________________________________________________________________________________
 
 
@@ -465,4 +583,79 @@ Create two tables:
 - Employee
 Configure ON UPDATE CASCADE on the foreign key.
 
+alter table employee
+drop foreign key employee_ibfk_1;
+
+alter table employee
+add constraint employee_fk
+foreign key(department_id) references department(id)
+on update cascade;
+
 Update the department's primary key and observe the employee table
+
+mysql> select * from employee;
++----+--------+---------------+
+| id | name   | department_id |
++----+--------+---------------+
+|  1 | rahul  |             1 |
+|  2 | priya  |             2 |
+|  3 | amit   |             2 |
+|  4 | neha   |             3 |
+|  5 | rohit  |             1 |
+|  6 | sneha  |             4 |
+|  7 | vikas  |             5 |
+|  8 | pooja  |             3 |
+|  9 | karan  |             4 |
+| 10 | anjali |             2 |
++----+--------+---------------+
+10 rows in set (0.00 sec)
+
+mysql> select * from department;
++----+-----------+
+| id | name      |
++----+-----------+
+|  1 | HR        |
+|  2 | IT        |
+|  3 | Finance   |
+|  4 | Marketing |
+|  5 | Sales     |
+|  6 | AIML      |
+|  7 | DS        |
++----+-----------+
+7 rows in set (0.00 sec)
+
+mysql> update department
+    -> set id = 10 where name = "IT";
+Query OK, 1 row affected (0.01 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> select * from department;
++----+-----------+
+| id | name      |
++----+-----------+
+|  1 | HR        |
+|  3 | Finance   |
+|  4 | Marketing |
+|  5 | Sales     |
+|  6 | AIML      |
+|  7 | DS        |
+| 10 | IT        |
++----+-----------+
+7 rows in set (0.00 sec)
+
+mysql> select * from employee;
++----+--------+---------------+
+| id | name   | department_id |
++----+--------+---------------+
+|  1 | rahul  |             1 |
+|  2 | priya  |            10 |
+|  3 | amit   |            10 |
+|  4 | neha   |             3 |
+|  5 | rohit  |             1 |
+|  6 | sneha  |             4 |
+|  7 | vikas  |             5 |
+|  8 | pooja  |             3 |
+|  9 | karan  |             4 |
+| 10 | anjali |            10 |
++----+--------+---------------+
+10 rows in set (0.00 sec)
