@@ -1,0 +1,85 @@
+1. Highest salary employee
+
+select * from employee 
+where salary = (
+select max(salary) from employee
+)
+
+------------------------------------------
+
+2. Second Highest Salary
+
+select * from employee
+where salary = (
+select max(salary) from employee
+where salary < (
+select max(salary) from employee
+)
+)
+
+with ranks as (
+select *, DENSE_RANK() over (order by salary desc) as salary_rank
+from employee
+) select * from ranks where salary_rank = 2
+
+------------------------------------------
+
+3. Third highest salary
+
+select * from employee
+where salary = (
+select max(salary) from employee 
+where salary < (
+select max(salary) from employee
+where salary < (
+select max(salary) from employee
+)
+)
+)
+
+with ranks as (
+  select *, DENSE_RANK() over(
+    order by salary desc
+  ) as salary_rank
+  from employee
+) select * from ranks where 
+salary_rank = 3
+
+-------------------------------------------
+
+4. Employees earning more than their managers
+
+select e1.id as emp_id, e1.name as emp_name,
+e1.salary as emp_salary,
+e2.name as manager_name, e2.salary as manager_salary
+from
+employee e1 join 
+employee e2 on e1.manager_id = e2.id
+where e1.salary > e2.salary
+
+-------------------------------------------
+
+5. Department wise highest salary
+
+select department, max(salary) as highest_salary
+from 
+employee group by department;
+
+-------------------------------------------
+
+6. Employees who joined recenetly
+
+select * from employee
+where datediff(current_date(), join_date) <= 360;
+
+------------------------------------------
+
+7. Find departments having more  than 5 employees
+
+select department, count(*) as emp_count
+from employee group by department
+having count(*) >= 5
+
+------------------------------------------
+
+8. Employees whose salary is greater than average salary of their department
