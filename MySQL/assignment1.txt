@@ -428,10 +428,28 @@ select concat(first_name," ",last_name) as full_name
 from employee where salary = (select max(salary) from employee);
 --------------------------------------------------------------------.
 87. Display employees whose salary is greater than the average salary.
+
+select * from employee 
+where salary > 
+(
+    select avg(salary) from employee
+);
 --------------------------------------------------------------------.
 88. Fetch employees whose first name has more than five characters.
+
+select * from employee
+where LENGTH(first_name) > 5;
 --------------------------------------------------------------------.
 89. Display the full name and age of employees born before 1995.
+
+select concat(first_name, " ", last_name) as full_name,
+TIMESTAMPDIFF(year, dob, current_date()) as age
+from employee
+where YEAR(dob) < 1995;
 --------------------------------------------------------------------.
 90. Find the total salary of male and female employees separately.
+
+select gender, sum(salary) as total_salary
+from employee
+group by gender;
 --------------------------------------------------------------------.
