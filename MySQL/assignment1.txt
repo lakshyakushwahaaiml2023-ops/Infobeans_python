@@ -310,25 +310,71 @@ ASCII()	Return ASCII value of first character
 
 Assignment Questions
 61. Display the full name of every employee using CONCAT().
+
+select concat(first_name, ' ', last_name) as full_name from employee;
+--------------------------------------------------------------------.
 62. Display full name separated by a hyphen using CONCAT_WS().
+
+select concat_ws('-', first_name, last_name) as full_name from employee;
+--------------------------------------------------------------------.
 63. Display all first names in uppercase.
+
+select UPPER(first_name) as first_name from employee;
+--------------------------------------------------------------------.
 64. Display all last names in lowercase.
+
+select LOWER(last_name) as last_name from employee;
+--------------------------------------------------------------------.
 65. Find the length of each employee's first name using LENGTH().
+
+select first_name, LENGTH(first_name) as length from employee;
+--------------------------------------------------------------------.
 66. Find the number of characters in each first name using CHAR_LENGTH().
+
+select first_name, CHAR_LENGTH(first_name) as length from employee;
+--------------------------------------------------------------------.
 67. Extract the first three characters of every first name.
+
+select LEFT(first_name, 3) from employee;
+--------------------------------------------------------------------.
 68. Extract the last two characters of every last name.
+
+select RIGHT(last_name, 2) from employee;
+--------------------------------------------------------------------.
 69. Display the first character of each employee's first name.
+
+select left(first_name, 1) from employee;
+--------------------------------------------------------------------.
 70. Display the last character of each employee's last name.
+
+select RIGHT(last_name, 1) from employee;
+--------------------------------------------------------------------.
 71. Replace the letter 'a' with '@' in every first name.
+
+select first_name, 
+replace(first_name, 'a', '@') as replaced 
+from employee;
+--------------------------------------------------------------------.
 72. Reverse all employee first names.
+
+select REVERSE(first_name) from employee;
+--------------------------------------------------------------------.
 73. Find the position of character 'a' in each first name using INSTR().
+--------------------------------------------------------------------.
 74. Find the position of substring 'ar' in each first name using LOCATE().
+--------------------------------------------------------------------.
 75. Display each first name repeated three times.
+--------------------------------------------------------------------.
 76. Display first names with a total width of 10 characters using LPAD().
+--------------------------------------------------------------------.
 77. Display first names with a total width of 10 characters using RPAD().
+--------------------------------------------------------------------.
 78. Find the ASCII value of the first character of each employee's first name.
+--------------------------------------------------------------------.
 79. Display the full name in uppercase and lowercase.
+--------------------------------------------------------------------.
 80. Display first name and last name with their respective character lengths.
+--------------------------------------------------------------------.
 
 Part 11: Practical Mixed Queries
 These questions combine multiple SQL concepts.
