@@ -360,31 +360,78 @@ from employee;
 select REVERSE(first_name) from employee;
 --------------------------------------------------------------------.
 73. Find the position of character 'a' in each first name using INSTR().
+
+select first_name, INSTR(first_name, 'a') from employee;
 --------------------------------------------------------------------.
 74. Find the position of substring 'ar' in each first name using LOCATE().
+
+select first_name, LOCATE('ar', first_name) from employee;
 --------------------------------------------------------------------.
 75. Display each first name repeated three times.
+
+select REPEAT(first_name, 3) from employee;
 --------------------------------------------------------------------.
 76. Display first names with a total width of 10 characters using LPAD().
+
+select LPAD(first_name, 10,  "-") from employee;
 --------------------------------------------------------------------.
 77. Display first names with a total width of 10 characters using RPAD().
+
+select RPAD(first_name, 10, "-") from employee;
 --------------------------------------------------------------------.
 78. Find the ASCII value of the first character of each employee's first name.
+
+select ASCII(first_name) from employee;
 --------------------------------------------------------------------.
 79. Display the full name in uppercase and lowercase.
+
+select UPPER(CONCAT(first_name, " ", last_name)) as full_name from employee;
 --------------------------------------------------------------------.
 80. Display first name and last name with their respective character lengths.
+
+select first_name, LENGTH(first_name), last_name, LENGTH(last_name) from employee;
 --------------------------------------------------------------------.
 
 Part 11: Practical Mixed Queries
 These questions combine multiple SQL concepts.
 81. Fetch female employees whose salary is between 40000 and 70000.
+
+select * from employee
+where gender = "Female"
+and salary between 40000 and 70000;
+--------------------------------------------------------------------.
 82. Fetch employees born between 1995 and 2000.
+
+select * from employee
+where YEAR(dob) between 1995 and 2000;
+--------------------------------------------------------------------.
 83. Fetch employees whose first name starts with 'A' and salary is greater than 40000.
+
+select * from employee
+where first_name like 'A%'
+and salary > 40000;
+--------------------------------------------------------------------.
 84. Fetch employees born in March or August.
+
+select * from employee
+where MONTH(dob) in (3, 8);
+--------------------------------------------------------------------.
 85. Fetch employees whose first name contains 'a' and gender is Male.
+
+select * from  employee
+where first_name like '%a%'
+and gender = "Male";
+--------------------------------------------------------------------.
 86. Display the full name and salary of the highest-paid employee.
+ 
+select concat(first_name," ",last_name) as full_name 
+from employee where salary = (select max(salary) from employee);
+--------------------------------------------------------------------.
 87. Display employees whose salary is greater than the average salary.
+--------------------------------------------------------------------.
 88. Fetch employees whose first name has more than five characters.
+--------------------------------------------------------------------.
 89. Display the full name and age of employees born before 1995.
+--------------------------------------------------------------------.
 90. Find the total salary of male and female employees separately.
+--------------------------------------------------------------------.
