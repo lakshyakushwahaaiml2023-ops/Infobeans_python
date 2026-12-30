@@ -126,12 +126,32 @@ left join employee e
 on n.id = e.id
 where e.id is NULL;
 
----------------------------------------------
----------------------------------------------
+###########################################################################
 Recursive CTE...😃😃
 Level 1: Beginner
 1. Generate numbers from 1 to 100 using a recursive CTE.
+
+with RECURSIVE numbers as (
+  select 1 as num
+  UNION ALL
+  select num + 1
+  from numbers where
+  num < 100
+) select * from numbers;
+
+-------------------------------------------------------------------------------
 2. Generate all even numbers between 1 and 50.
+
+with RECURSIVE even_numbers as (
+  select 2 as num
+  UNION ALL
+  select num + 2
+  from even_numbers
+  where num < 50
+) select * from even_numbers;
+
+-------------------------------------------------------------------------------
+
 3. Generate all odd numbers between 1 and 50.
 4. Generate a multiplication table of 5.
 5. Generate numbers from 100 down to 1.
