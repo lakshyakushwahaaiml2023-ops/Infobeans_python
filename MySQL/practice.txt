@@ -83,3 +83,79 @@ having count(*) >= 5
 ------------------------------------------
 
 8. Employees whose salary is greater than average salary of their department
+
+with cte as(
+  select *, 
+  AVG(salary) over (partition by department_id) as avg_dept_salary
+  from employee
+) select * from cte where salary > avg_dept_salary;
+
+------------------------------------------
+
+9. Top 3 salary employees in each dept
+
+with ranks as (
+  select *, 
+  ROW_NUMBER() over (
+    PARTITION BY department_id ORDER BY salary desc
+  ) as salary_rank
+  from employee
+) select * from ranks
+where salary_rank in (1, 2, 3);
+
+------------------------------------------
+
+10. Running Total (Cumulative sum)
+
+select id, name, salary, sum(salary) over (
+  order by salary desc
+) as running_total from employee;
+
+-----------------------------------------
+
+11. Find missing ID numbers in sequence...
+
+with RECURSIVE numbers as (
+  select 1 as id
+  union all
+  select id + 1
+  from numbers where 
+  id < (select max(id) from employee)
+) select n.id from numbers n
+left join employee e
+on n.id = e.id
+where e.id is NULL;
+
+---------------------------------------------
+---------------------------------------------
+Recursive CTE...😃😃
+Level 1: Beginner
+1. Generate numbers from 1 to 100 using a recursive CTE.
+2. Generate all even numbers between 1 and 50.
+3. Generate all odd numbers between 1 and 50.
+4. Generate a multiplication table of 5.
+5. Generate numbers from 100 down to 1.
+6. Calculate the factorial of 5 using a recursive CTE.
+Level 2: Intermediate
+7. Find all missing employee IDs between the minimum and maximum employee ID.
+8. Generate a date sequence from 2026-01-01 to 2026-01-31.
+9. Find employees whose IDs are not consecutive.
+10. Generate the Fibonacci sequence up to 10 terms.
+11. Generate all multiples of 7 between 1 and 100.
+12. Find the cumulative sum of numbers from 1 to 10.
+Level 3: Advanced
+13. Generate all dates between the joining date of the oldest employee and the joining date of the newest employee. (Assume a joining_date column.)
+
+14. Display employee IDs with their previous and next IDs in a generated sequence.
+
+15. Create an employee hierarchy showing employee-manager relationships. (Assume a manager_id column.)
+
+16. Find the complete management hierarchy of a particular employee.
+
+17. Generate a sequence of years between 2000 and 2026 and calculate the number of leap years.
+
+18. Generate all possible combinations of two numbers from 1 to 5 using recursive CTEs.
+
+19. Find the shortest path between two nodes in a hierarchical structure. (Assume an id-parent_id table.)
+
+20. Generate a date-wise salary report for the next 30 days using a recursive CTE.
