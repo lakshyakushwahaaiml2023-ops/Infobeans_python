@@ -1,3 +1,39 @@
+mysql> show tables;
++--------------------+
+| Tables_in_practice |
++--------------------+
+| department         |
+| employee           |
++--------------------+
+
+mysql> show create table department;
++------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Table      | Create Table                                                                                                                                                                                                                                            |
++------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| department | CREATE TABLE `department` (
+  `depid` int NOT NULL AUTO_INCREMENT,
+  `dep_name` varchar(50) NOT NULL,
+  PRIMARY KEY (`depid`),
+  UNIQUE KEY `dep_name` (`dep_name`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci |
++------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+mysql> show create table employee;
++----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Table    | Create Table                                                                                                                                                                                                                                                                                                                                                                                                                                         |
++----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| employee | CREATE TABLE `employee` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `age` int DEFAULT NULL,
+  `salary` decimal(10,2) DEFAULT NULL,
+  `department_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `department_id` (`department_id`),
+  CONSTRAINT `employee_ibfk_1` FOREIGN KEY (`department_id`) REFERENCES `department` (`depid`)
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci |
++----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
 1. Highest salary employee
 
 select * from employee 
@@ -129,6 +165,7 @@ where e.id is NULL;
 ###########################################################################
 Recursive CTE...😃😃
 Level 1: Beginner
+
 1. Generate numbers from 1 to 100 using a recursive CTE.
 
 with RECURSIVE numbers as (
@@ -153,11 +190,70 @@ with RECURSIVE even_numbers as (
 -------------------------------------------------------------------------------
 
 3. Generate all odd numbers between 1 and 50.
+
+with RECURSIVE odd_nums as (
+  select 1 as num
+  UNION ALL
+  select num + 2
+  from odd_nums
+  where num < 50
+) select * from odd_nums;
+
+-------------------------------------------------------------------------------
+
 4. Generate a multiplication table of 5.
+
+with RECURSIVE table_of_5 as (
+  select 5 as num
+  UNION ALL
+  select num + 5
+  from table_of_5
+  where num < 50
+) select * from table_of_5;
+
+-------------------------------------------------------------------------------
+
 5. Generate numbers from 100 down to 1.
+
+with RECURSIVE numbers as(
+  select 100 as num
+  UNION ALL
+  select num - 1
+  from numbers
+  where num > 1
+) select * from numbers;
+
+-------------------------------------------------------------------------------
+
 6. Calculate the factorial of 5 using a recursive CTE.
+
+with RECURSIVE factorial as (
+  select 5 as num, 1 as fact
+  UNION ALL
+  select num - 1, fact * num
+  from factorial
+  where num > 1
+) select fact from factorial
+where num = 1;
+
+-------------------------------------------------------------------------------
+
 Level 2: Intermediate
 7. Find all missing employee IDs between the minimum and maximum employee ID.
+
+with RECURSIVE numbers as (
+  select (select min(id) from employee) as num
+  UNION ALL
+  select num + 1
+  from numbers
+  where num < (select max(id) from employee)
+) select n.num from numbers n
+left join employee e
+on n.num = e.id
+where e.id is NULL;
+
+-------------------------------------------------------------------------------
+
 8. Generate a date sequence from 2026-01-01 to 2026-01-31.
 9. Find employees whose IDs are not consecutive.
 10. Generate the Fibonacci sequence up to 10 terms.
