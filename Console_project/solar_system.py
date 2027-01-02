@@ -1,28 +1,38 @@
-from star import *
-import threading
-from customErrors import *
-from constants import *
-import time
 import math
+import threading
+from constants import *
+from customErrors import *
+from database import DatabaseManager
 from planet import Planet
-import json
+from star import Star
+
 
 class SolarSystem:
-    def __init__(self):
+    def __init__(self, use_db=True):
         self.__star = Star()
+        self.__stars = {self.__star.name: self.__star}
         self.__planets = {}
         self.__used_names = set()
         self.__messages = []
         self.__threads = []
         self.__lock = threading.Lock()
         self.__stop_event = threading.Event()
+        self.__db = None
+
+        if use_db:
+            try:
+                self.__db = DatabaseManager()
+                self.__db.save_star(self.__star)
+                print(f"Connected to MySQL database '{DB_NAME}'. Star '{self.__star.name}' saved.")
+            except DatabaseError as e:
+                print(f"Database disabled ({e}). Running in memory only.")
 
     def _worker(self, name):
-        
         while not self.__stop_event.wait(0.05):
             with self.__lock:
                 planet = self.__planets.get(name)
-                if planet is None: return
+                if planet is None:
+                    return
 
                 try:
                     planet.step()
@@ -32,38 +42,39 @@ class SolarSystem:
                     self.__used_names.discard(name)
                     return
 
-    def _start_thread(self, name):
-        t = threading.Thread(target = self._worker, args = (name, ), daemon= True)
-        self.__threads.append(t)
-        t.start()
+    def _db_worker(self):
+        """Log every active planet's trajectory row into MySQL every DB_LOG_INTERVAL seconds."""
+        while not self.__stop_event.wait(DB_LOG_INTERVAL):
+            if self.__db is None:
+                continue
 
-    def _display_worker(self):
-
-        while not self.__stop_event.wait(2):
             with self.__lock:
-                snapshot = [(n, round(p.get_pos[0], 1), round(p.get_pos[1], 1)) for n, p in self.__planets.items()]
-                msgs = self.__messages[:]
-                self.__messages.clear()
+                snapshot = list(self.__planets.values())
+                star_name = self.__star.name
 
-            for m in msgs:
-                print("\n...Warning: ", m)
-            if snapshot:
-                print("\n...Positions...")
-                for name, x, y in snapshot:
-                    print(f"{name}: ({x}, {y})")
+            for planet in snapshot:
+                try:
+                    self.__db.log_trajectory(planet, star_name)
+                except DatabaseError as e:
+                    with self.__lock:
+                        self.__messages.append(str(e))
 
-            try:
-                with open(LOG_FILE, "a") as f:
-                    for name, x, y in snapshot:
-                        f.write(f"{time.strftime("%H:%M:%S")}, {name}, {x}, {y} \n")
-            except OSError as e:
-                print("Write operation failed...", e)
-
-
-    def start_display(self):
-        t = threading.Thread(target = self._display_worker, daemon= True)
+    def _start_thread(self, name):
+        t = threading.Thread(target=self._worker, args=(name,), daemon=True)
         self.__threads.append(t)
         t.start()
+
+    def start_db_logger(self):
+        if self.__db is not None:
+            t = threading.Thread(target=self._db_worker, daemon=True)
+            self.__threads.append(t)
+            t.start()
+
+    def pop_warnings(self):
+        with self.__lock:
+            msgs = self.__messages[:]
+            self.__messages.clear()
+        return msgs
 
     def stop_all(self):
         self.__stop_event.set()
@@ -71,6 +82,28 @@ class SolarSystem:
             t.join()
         self.__threads.clear()
         self.__stop_event = threading.Event()
+
+    def close(self):
+        self.stop_all()
+        if self.__db is not None:
+            self.__db.close()
+
+    def add_star(self, name, mass, x=0.0, y=0.0, radius=STAR_RADIUS):
+        name = name.strip()
+        if name == "":
+            raise ValueError("Star name cannot be empty")
+        if mass <= 0 or radius <= 0:
+            raise ValueError("Mass and radius must be positive")
+
+        star = Star(name, mass, (x, y), radius)
+        with self.__lock:
+            self.__stars[name] = star
+
+        if self.__db is not None:
+            try:
+                self.__db.save_star(star)
+            except DatabaseError as e:
+                print("Warning:", e)
 
     def add_planet(self, name, dist, mass, factor=1.0):
         name = name.strip()
@@ -81,58 +114,67 @@ class SolarSystem:
         if mass <= 0 or factor <= 0:
             raise ValueError("Mass and speed factor must be positive")
 
-        speed = math.sqrt(G_M / dist)              # circular-orbit speed
+        speed = math.sqrt(G_M / dist)  # circular-orbit speed
+        planet = Planet(name, mass, [dist, 0.0], [0.0, speed * factor])
         with self.__lock:
             if name in self.__used_names:
                 raise ValueError("Name already used")
-            self.__planets[name] = Planet(name, mass, [dist, 0.0], [0.0, speed * factor])
+            self.__planets[name] = planet
             self.__used_names.add(name)
+
+        if self.__db is not None:
+            try:
+                self.__db.ensure_planet_table(name)
+                self.__db.log_trajectory(planet, self.__star.name)
+            except DatabaseError as e:
+                print("Warning:", e)
+
         self._start_thread(name)
 
     def show(self):
         with self.__lock:
-            print("\nStar:", self.__star)
+            print("\nStars:")
+            for s in self.__stars.values():
+                print(" ", s)
+            print("\nPlanets:")
             if not self.__planets:
-                print("No planets.")
+                print("  No planets.")
             for p in self.__planets.values():
-                print(p)
+                print(" ", p)
 
-    def save(self):
+    def show_stars_db(self):
+        if self.__db is None:
+            print("Database is not connected.")
+            return
         try:
-            with self.__lock:
-                data = {n: p.to_dict() for n, p in self.__planets.items()}
-            with open(STATE_FILE, "w") as f:
-                json.dump(data, f, indent=2)
-            print("Saved to", STATE_FILE)
-        except OSError as e:
-            print("Save failed:", e)
+            rows = self.__db.get_stars()
+            print("\n--- Saved Stars (MySQL) ---")
+            if not rows:
+                print("No stars found.")
+                return
+            for row in rows:
+                sid, name, mass, x, y, radius, created_at = row
+                print(
+                    f"[{sid}] {name} | mass={mass} | pos=({x:.1f}, {y:.1f}) "
+                    f"| radius={radius} | created={created_at}"
+                )
+        except DatabaseError as e:
+            print("Database error:", e)
 
-    def load(self):
+    def show_trajectory_db(self, planet_name, limit=10):
+        if self.__db is None:
+            print("Database is not connected.")
+            return
         try:
-            with open(STATE_FILE, "r") as f:
-                data = json.load(f)
-            new_planets = {n: Planet.from_dict(n, d) for n, d in data.items()}
-        except FileNotFoundError:
-            print("No saved file found.")
-            return
-        except json.JSONDecodeError:
-            print("Save file is corrupted.")
-            return
-        except (KeyError, TypeError, ValueError, AttributeError, IndexError):
-            print("Save file has invalid data.")
-            return
-        except OSError as e:
-            print("Could not read file:", e)
-            return
-
-        self.stop_all()                            # stop old threads first
-        with self.__lock:
-            self.__planets = new_planets
-            self.__used_names = set(new_planets.keys())
-            self.__messages.clear()
-        self.start_display()
-        for name in new_planets:
-            self._start_thread(name)
-        print("Loaded", len(new_planets), "planets.")
-
-    
+            table, rows = self.__db.get_planet_trajectory(planet_name, limit)
+            print(f"\n--- Trajectory for {planet_name} (table: {table}) ---")
+            if not rows:
+                print("No trajectory records yet.")
+                return
+            for step_num, x, y, vx, vy, dist, star_name, recorded_at in rows:
+                print(
+                    f"step={step_num:<5} pos=({x:>7.2f}, {y:>7.2f}) "
+                    f"vel=({vx:>6.2f}, {vy:>6.2f}) dist={dist:>6.2f} star={star_name} time={recorded_at}"
+                )
+        except (ValueError, DatabaseError) as e:
+            print("Error:", e)

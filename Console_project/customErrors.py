@@ -6,3 +6,6 @@ class CollisionError(SimulationError):
 
 class OutOfBoundsError(SimulationError):
     pass
+
+class DatabaseError(SimulationError):
+    pass
