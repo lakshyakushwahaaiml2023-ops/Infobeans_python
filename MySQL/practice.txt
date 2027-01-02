@@ -255,12 +255,81 @@ where e.id is NULL;
 -------------------------------------------------------------------------------
 
 8. Generate a date sequence from 2026-01-01 to 2026-01-31.
+
+with RECURSIVE dates as (
+  select "2026-01-01" as days
+  UNION ALL
+  select DATE_ADD(days, interval 1 day)
+  from dates 
+  where days < "2026-01-31"
+) select * from dates;
+
+-------------------------------------------------------------------------------
+
 9. Find employees whose IDs are not consecutive.
+
+with RECURSIVE numbers as (
+  select (select min(id) from employee) as num
+  UNION ALL
+  select num  + 1
+  from numbers
+  where num < (select max(id) from employee)
+) select n.num from employee e
+right join numbers n
+on e.id = n.num
+where e.id is NULL;
+
+------------------------------------------------------------------------------
+
 10. Generate the Fibonacci sequence up to 10 terms.
+
+with RECURSIVE fibo as (
+  select 0 as a, 1 as b, 1 as count
+  UNION ALL
+  select b, a+b, count + 1
+  from fibo
+  where count < 10
+) select a from fibo;
+
+------------------------------------------------------------------------------
+
 11. Generate all multiples of 7 between 1 and 100.
+
+with RECURSIVE multiples_O7 as (
+  select 7 as mul
+  UNION ALL
+  select mul + 7
+  from multiples_O7
+  where mul < 98
+) select * from multiples_O7;
+
+-------------------------------------------------------------------------------
+
 12. Find the cumulative sum of numbers from 1 to 10.
+
+with RECURSIVE cum_sum as (
+  select 1 as num, 0 as total
+  UNION ALL
+  select num + 1, total + num
+  from cum_sum
+  where num < 11
+) select total from cum_sum 
+order by total desc limit 1;
+
+-------------------------------------------------------------------------------
+
 Level 3: Advanced
 13. Generate all dates between the joining date of the oldest employee and the joining date of the newest employee. (Assume a joining_date column.)
+
+with RECURSIVE dates as (
+  select (select min(joining_date) from employee) as days
+  UNION ALL
+  select DATE_ADD(days, interval 1 day)
+  from dates
+  where days < (select max(joining_date) from employee)
+) select * from dates;
+
+--------------------------------------------------------------------------------
 
 14. Display employee IDs with their previous and next IDs in a generated sequence.
 
@@ -268,7 +337,21 @@ Level 3: Advanced
 
 16. Find the complete management hierarchy of a particular employee.
 
+----------------------------------------------------------------------------------
+
 17. Generate a sequence of years between 2000 and 2026 and calculate the number of leap years.
+
+with RECURSIVE years as (
+  select 2000 as year
+  UNION ALL
+  select year + 1
+  from years
+  where year < 2026
+) select count(*) from 
+years where
+year % 400 = 0 or (year % 100 != 0 and year % 4 = 0);
+
+------------------------------------------------------------------------------------
 
 18. Generate all possible combinations of two numbers from 1 to 5 using recursive CTEs.
 
